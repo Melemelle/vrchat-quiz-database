@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz · Question studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#1b3637;font:15px/1.5 system-ui}main{max-width:1440px;margin:auto;padding:0 4% 45px}header,.row,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:25px 0;border-bottom:1px solid #ccd5cf}h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.05em;font-weight:550}h2{font-size:19px}button,input,select,textarea,.btn{border:1px solid #cdd7d1;color:inherit;background:white;border-radius:10px;padding:11px 15px;font:inherit;cursor:pointer}input,textarea{cursor:text;min-width:0}button:hover,.btn:hover{border-color:#168576;background:#eaf7f3;color:#103f3b}.primary{background:#164945;color:white;border-color:transparent}.green{background:#c3efbc;border-color:transparent;font-weight:600}.grow{flex:1}.brand{font-size:20px;font-weight:700;letter-spacing:-.6px}.logo{display:grid;grid-template-columns:repeat(2,12px);gap:3px;transform:rotate(12deg);margin-right:6px}.logo i{height:12px;border-radius:4px;background:#1f7469}.logo i:nth-child(3){background:#ef9068}.logo i:last-child{border-radius:50%}.sub,small{font-size:13px;color:#506863}.hero{margin:34px 0 24px}.board{display:grid;grid-template-columns:242px 1fr;gap:32px}aside{padding:16px;background:#e8ede5;border-radius:16px;align-self:start}aside button{background:none;display:flex;justify-content:space-between;width:100%;border:0;font-size:14px;padding:10px;text-align:left;gap:3px}aside b{font-weight:500;font-variant-numeric:tabular-nums}.sel{color:white;background:#225451}nav{margin-bottom:16px}nav input{flex:1;min-width:150px}#rows button{background:white;width:100%;display:grid;gap:12px;grid-template-columns:1fr 130px 70px 14px;text-align:left;align-items:center;border-radius:0;border-width:0 0 1px;padding:17px 19px}#rows button:hover{background:#f1fcf8}#rows{border:1px solid #d6dcd5;border-radius:16px;overflow:hidden}#rows strong{display:block;font-weight:550}#rows small{display:block;margin-top:4px;color:#187367}em{font-size:12px;font-style:normal;text-transform:capitalize;background:#e4f4ea;text-align:center;padding:5px;border-radius:8px}.hard{background:#f8e4da}.medium{background:#efecda}footer{padding:18px 0}a{color:#166a61}dialog{width:min(610px,95vw);border:0;border-radius:20px;padding:28px;color:inherit}dialog::backdrop{background:#12353577}label{display:block;margin:10px 0;font-size:14px}label>*{display:block;width:100%;margin-top:3px}#right{border-color:#42a586;background:#f3fff6}.danger{color:#a43524}#status{padding:10px 0;overflow-wrap:anywhere}button:disabled{opacity:.45;cursor:default}summary{cursor:pointer}#notice{margin:10px 0}label.btn{margin:0;font-size:inherit}aside h2{margin:0 10px 10px}details{padding:14px 0}#hint{color:#a34525}
+@media(max-width:850px){.board{display:block}aside{display:flex;overflow:auto;margin-bottom:14px}aside h2{display:none}aside button{white-space:nowrap;gap:10px}#rows button{grid-template-columns:1fr 66px}#rows .sub,#rows span:last-child{display:none}header{gap:7px}.brand{width:calc(100% - 50px)}button,.btn{padding:9px}}
+</style>
+<main><header><div class="logo"><i></i><i></i><i></i><i></i></div><div class="brand">Quiz <span style="font-weight:400">/ Question studio</span></div><div class="grow"></div><label class="btn">Import JSON<input id="file" type="file" accept=".json" hidden style="display:none"></label><button id="check">Validate</button><button id="download" class="primary">Export JSON ↓</button></header>
+<div class="row hero"><div class="grow"><h1>Question bank</h1><p id="info" class="sub">Loading the published edition…</p></div><button class="green" id="add">＋ New question</button></div>
+<div id="status" role="status"></div>
+<div class="board"><aside id="cats"></aside><section><nav><input type="search" id="query" placeholder="Search questions, answers or IDs" aria-label="Search"><select id="level" aria-label="Difficulty"></select><button id="dupes">Similar questions</button></nav><div class="row"><p class="grow sub" id="summary"></p><button id="clear">Clear filters</button></div><div style="height:12px"></div><div id="rows"></div><footer><button id="prev">← Previous</button><p class="grow" id="page" style="text-align:center"></p><button id="next">Next →</button></footer></section></div>
+<details id="publish"><summary>How to publish changes on GitHub</summary><p id="notice">Edits stay in this browser tab. Validate, export and keep the filename <b>questions.json</b>. Open <a href="https://github.com/Melemelle/vrchat-quiz-database/upload/main" target="_blank" rel="noopener">GitHub upload</a>, choose the exported file, then commit to main. Only repository writers can publish. After Pages deploys, check the edition number in a fresh tab. If another editor published in the meantime, merge their edits before uploading.</p></details>
+<small>Adapted from <a href="https://opentdb.com/">Open Trivia DB</a> by PixelTail Games and contributors, with Quiz originals · <a href="LICENSE.md">Attribution and changes</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="questions.json">Live JSON</a></small>
+<dialog id="modal"><form id="form"><div class="row"><h2 id="heading" class="grow"></h2><button type="button" id="cancel">Close</button></div><small id="key"></small><div class="row"><label class="grow">Category<select id="category"></select></label><label>Difficulty<select id="difficulty"></select></label></div>
+<label>Question<textarea required rows="2" id="promptText" maxlength="150"></textarea></label>
+<label>Correct answer<input id="right" maxlength="48" required></label>
+<label>Incorrect answers<input aria-label="First incorrect answer" id="a" required maxlength="48"><input aria-label="Second incorrect answer" id="b" required maxlength="48"><input aria-label="Third incorrect answer" id="c" required maxlength="48"></label>
+<label>Source<input id="source" required maxlength="180"></label><p id="hint" role="alert"></p><footer><button type="button" class="danger" id="remove">Delete</button><div class="grow"></div><button class="primary">Save question</button></footer></form></dialog></main>
+<script>
+'use strict';
+const cats=["General Knowledge","Science and Technology","Nature and Animals","Geography","History","Film and Television","Music","Books and Literature","Art and Culture","Food and Drink","Sport","Video Games","Mythology"],levels=['easy','medium','hard'],el=id=>document.getElementById(id),norm=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,''),group=x=>cats.indexOf(x.category)*3+levels.indexOf(x.difficulty);
+let db,selected='',p=0,dirty=false,similar=false,editing,flags=new Set(),size=12;
+const node=(name,s,cl='')=>{let n=document.createElement(name);n.textContent=s;n.className=cl;return n}, report=(s,bad=false)=>{el('status').textContent=s;el('status').className=bad?'danger':''};
+function validate(data){
+ if(!data||data.schemaVersion!==1||typeof data.version!=='string'||!data.version.trim()||JSON.stringify(data.categories)!==JSON.stringify(cats)||!Array.isArray(data.questions)||!data.questions.length||data.questions.length>10000||!data.licence?.includes('CC BY-SA 4.0')||!data.attribution?.includes('opentdb.com'))throw Error('Use a schema 1 Quiz export with the original categories, credit and licence.');
+ let ids=new Set(),seen=new Set(),counts=Array(39).fill(0);
+ for(let [i,x] of data.questions.entries()){
+ let bad=msg=>{throw Error('Row '+(i+1)+' · '+(x?.id||'Missing ID')+' · '+msg)};
+ if(!x||typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(x.id)||ids.has(x.id))bad('Invalid or duplicate ID');
+ if(!cats.includes(x.category)||!levels.includes(x.difficulty)||!Array.isArray(x.incorrect)||x.incorrect.length!==3)bad('Check category, difficulty and three distractors');
+ let texts=[x.question,x.correct,...x.incorrect,x.source];
+ if(texts.some((s,j)=>typeof s!=='string'||!s.trim()||s.length>(j===0?150:j===5?180:48)||/[<>|\x00-\x1f]/.test(s)))bad('Check missing, unsafe or overlong text');
+ if(new Set(texts.slice(1,5).map(s=>s.trim().toLowerCase())).size!==4)bad('Answers must be different');
+ let k=norm(x.question);if(!k||seen.has(k))bad('Duplicate or empty question');
+ seen.add(k);ids.add(x.id);counts[group(x)]++;
+ }return counts
+}
+function findSimilar(){
+ flags.clear();let keys=new Map();
+ for(let x of db.questions){
+ let words=x.question.toLowerCase().match(/[a-z0-9]{3,}/g)||[],sig=words.filter(w=>!['the','and','who','which','was','what','how','for','with','from','are','that','does','did','name'].includes(w)).sort();
+ let tokens=[sig.join(' '),...sig.map((w,i)=>sig.filter((_,j)=>j!==i).join(' '))];
+ for(let s of tokens){if(s.length<6)continue;let k=norm(x.correct)+'|'+s,other=keys.get(k);if(other&&other!==x){flags.add(x);flags.add(other)}keys.set(k,x)}
+ }}
+function render(reset=true){
+ if(!db)return;if(reset)p=0;el('info').textContent=db.questions.length.toLocaleString('en-GB')+' questions   /   13 categories   /   v'+db.version+(dirty?'   ·   Local changes':'');
+ let side=el('cats');side.replaceChildren(node('h2','Categories'));
+ for(let cat of ['',...cats]){let btn=node('button',cat||'All questions',selected===cat?'sel':'');btn.append(node('b',cat?db.questions.filter(x=>x.category===cat).length:db.questions.length));btn.onclick=()=>{selected=cat;render()};side.append(btn)}
+ let q=el('query').value.trim().toLowerCase(),lv=el('level').value;
+ let matches=db.questions.filter(x=>(!similar||flags.has(x))&&(!selected||x.category===selected)&&(!lv||x.difficulty===lv)&&[x.question,x.correct,...x.incorrect,x.id,x.source].join(' ').toLowerCase().includes(q));
+ if(similar)matches.sort((a,b)=>a.correct.localeCompare(b.correct));
+ el('dupes').className=similar?'sel':'';el('summary').textContent=matches.length+' matches'+(similar?' · Review before deleting':'');
+ let pages=Math.max(1,Math.ceil(matches.length/size));p=Math.min(p,pages-1);el('prev').disabled=!p;el('next').disabled=p>=pages-1;el('page').textContent=(p+1)+' / '+pages;
+ let rows=el('rows');rows.replaceChildren();for(let x of matches.slice(p*size,p*size+size)){
+ let btn=node('button',''),t=node('div','');t.append(node('strong',x.question),node('small','✓  '+x.correct));btn.append(t,node('span',x.category,'sub'),node('em',x.difficulty,x.difficulty),node('span','›'));btn.onclick=()=>edit(x);rows.append(btn)}
+}
+function countsMessage(c){let n=c.filter(i=>i<30).length;return n?n+' groups have fewer than 30 questions. Short games only in those groups.':'All groups support 30 questions.'}
+function load(data){data.counts=validate(data);db=data;findSimilar();el('clear').click();report('')}
+function edit(x){editing=x;el('heading').textContent=x?'Edit question':'New question';el('key').textContent=x?.id||'Use content you can share under CC BY-SA 4.0.';el('remove').hidden=!x;el('hint').textContent='';
+ let init=[x?.category||selected||cats[0],x?.difficulty||el('level').value||'easy',x?.question,x?.correct,...(x?.incorrect||['','','']),x?.source||'Quiz originals'];fields.forEach((f,i)=>el(f).value=init[i]||'');el('modal').showModal()}
+let fields=['category','difficulty','promptText','right','a','b','c','source'];
+function change(x){let data={...db,questions:db.questions.slice()};if(editing)data.questions.splice(data.questions.indexOf(editing),1);if(x)data.questions.unshift(x);
+ try{data.counts=validate(data);db=data;dirty=true;el('modal').close();findSimilar();if(!editing)el('clear').click();render(false);report('Local changes saved. '+countsMessage(db.counts))}catch(e){el('hint').textContent=e.message}}
+el('form').onsubmit=e=>{e.preventDefault();let [category,difficulty,question,correct,a,b,c,source]=fields.map(f=>el(f).value.trim());change({id:editing?.id||'q-'+crypto.randomUUID(),category,difficulty,question,correct,incorrect:[a,b,c],source})};
+el('cancel').onclick=()=>el('modal').close();el('remove').onclick=()=>{if(confirm('Remove this question from the local draft?'))change(null)};
+el('add').onclick=()=>db&&edit(null);el('prev').onclick=()=>{p--;render(false)};el('next').onclick=()=>{p++;render(false)};
+for(let item of cats)el('category').add(new Option(item,item));el('level').add(new Option('All difficulties',''));for(let id of ['level','difficulty'])for(let l of levels)el(id).add(new Option(l[0].toUpperCase()+l.slice(1),l));
+el('query').oninput=el('level').onchange=()=>render();el('dupes').onclick=()=>{similar=!similar;render()};el('clear').onclick=()=>{similar=false;selected=el('level').value=el('query').value='';render()};
+el('file').onchange=async e=>{let file=e.target.files[0];if(!file)return;e.target.value='';if(dirty&&!confirm('Replace local changes with this file?'))return;try{if(file.size>6000000)throw Error('File too large');load(JSON.parse(await file.text()));dirty=true;render();report('Imported locally. Validate and export to publish.')}catch(err){report(err.message,true)}};
+el('check').onclick=()=>{try{let c=validate(db);report('Valid · '+flags.size+' possible matches to review. '+countsMessage(c))}catch(e){report(e.message,true)}};
+el('download').onclick=()=>{try{let counts=validate(db);if(counts.some(n=>n<30)&&!confirm(countsMessage(counts)+' Export anyway?'))return;
+ let data={...db,counts,version:new Date().toISOString(),questions:db.questions.slice().sort((a,b)=>group(a)-group(b)||a.id.localeCompare(b.id))};
+ let link=node('a','');link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));link.download='questions.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);dirty=false;db.version=data.version;render(false);el('publish').open=true;report('Export ready. Upload questions.json to GitHub to publish.')}catch(e){report(e.message,true)}};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+fetch('questions.json',{cache:'no-store'}).then(r=>r.json()).then(x=>{if(!db)load(x)}).catch(e=>{if(!db)report('Unable to load published questions. Import questions.json to continue. '+e.message,true)});
+</script></html>
